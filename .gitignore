@@ -31,3 +31,6 @@ Thumbs.db
 *.bak
 *.swp
 *~
+
+# Memoria persistente de trabajo de opencode (NO se entrega al docente)
+_ESTADO_OPENCODE.md
