@@ -8,7 +8,14 @@
         <h1>{{ $perfil->usuario->nombreCompleto() }}</h1>
         <p>{{ $perfil->titular }} · postuló a <strong>{{ $postulacion->oferta->titulo }}</strong></p>
     </div>
-    <a href="/ofertas/{{ $postulacion->id_oferta }}" class="boton claro">Volver al ranking</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        @if ($perfil->archivo_cv)
+            <a href="/postulaciones/{{ $postulacion->id_postulacion }}/cv" class="boton">Descargar CV (PDF)</a>
+        @else
+            <span class="ayuda" style="align-self:center">El postulante no adjuntó CV.</span>
+        @endif
+        <a href="/ofertas/{{ $postulacion->id_oferta }}" class="boton claro">Volver al ranking</a>
+    </div>
 </div>
 
 <div class="grid-3">

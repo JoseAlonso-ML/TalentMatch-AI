@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('ofertas', OfertaController::class);
         Route::post('/ofertas/{oferta}/matching', [PostulacionController::class, 'matching']);
         Route::patch('/postulaciones/{postulacion}/estado', [PostulacionController::class, 'cambiarEstado']);
+        Route::get('/postulaciones/{postulacion}/cv', [PostulacionController::class, 'descargarCv']);
         Route::get('/postulaciones/{postulacion}', [PostulacionController::class, 'show']);
     });
 

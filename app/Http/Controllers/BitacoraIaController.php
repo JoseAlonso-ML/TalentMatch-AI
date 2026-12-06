@@ -25,7 +25,17 @@ class BitacoraIaController extends Controller
                 DB::raw('ROUND(AVG(score), 2) as score_promedio'))
             ->groupBy('metodo', 'modelo')->get();
 
-        return view('bitacora.index', compact('interacciones', 'resumen'));
+        // Datos reales para el grafico comparativo (agrupados solo por metodo).
+        $ordenMetodos = ['palabras_clave', 'embeddings', 'llm'];
+        $grafico = IaInteraccion::select('metodo',
+                DB::raw('COUNT(*) as total'),
+                DB::raw('AVG(score) as score_promedio'),
+                DB::raw('AVG(tiempo_ms) as tiempo_promedio'))
+            ->groupBy('metodo')->get()
+            ->sortBy(fn ($r) => array_search($r->metodo, $ordenMetodos, true))
+            ->values();
+
+        return view('bitacora.index', compact('interacciones', 'resumen', 'grafico'));
     }
 
     public function show($id)

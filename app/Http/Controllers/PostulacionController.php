@@ -7,6 +7,7 @@ use App\Models\Oferta;
 use App\Models\Postulacion;
 use App\Services\Matching\ServicioMatching;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 // Acciones del Reclutador sobre las postulaciones
 class PostulacionController extends Controller
@@ -44,6 +45,22 @@ class PostulacionController extends Controller
             ->orderByDesc('id_interaccion')->get();
 
         return view('postulaciones.show', compact('postulacion', 'evaluaciones'));
+    }
+
+    // El reclutador duenio de la oferta puede descargar el CV PDF del postulante.
+    // La autorizacion por empresa se valida en autorizar() (403 si es ajena).
+    public function descargarCv(Postulacion $postulacion)
+    {
+        $this->autorizar($postulacion->oferta);
+
+        $perfil = $postulacion->perfil;
+        if (!$perfil || !$perfil->archivo_cv || !Storage::disk('local')->exists($perfil->archivo_cv)) {
+            abort(404, 'El postulante no adjunto un CV.');
+        }
+
+        $nombre = 'CV_' . str_replace(' ', '_', $perfil->usuario->nombreCompleto()) . '.pdf';
+
+        return Storage::disk('local')->download($perfil->archivo_cv, $nombre);
     }
 
     public function cambiarEstado(Request $request, Postulacion $postulacion)

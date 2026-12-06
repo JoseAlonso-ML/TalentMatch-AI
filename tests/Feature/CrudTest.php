@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Empresa;
+use App\Models\IaInteraccion;
 use App\Models\Oferta;
 use App\Models\Postulacion;
 use App\Models\Usuario;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CrudTest extends TestCase
@@ -96,6 +98,47 @@ class CrudTest extends TestCase
             'titular' => 'Dev', 'habilidades' => 'PHP, Laravel',
             'cv' => \Illuminate\Http\UploadedFile::fake()->create('cv.docx', 100),
         ])->assertSessionHasErrors('cv');
+    }
+
+    public function test_reclutador_dueno_descarga_cv_pero_reclutador_ajeno_recibe_403()
+    {
+        Storage::fake('local');
+
+        // Postulacion a la oferta 1 (TechSolutions)
+        $postulacion = Postulacion::where('id_oferta', 1)->firstOrFail();
+        Storage::disk('local')->put('cv/prueba.pdf', "%PDF-1.4 contenido de prueba\n%%EOF");
+        $postulacion->perfil->update(['archivo_cv' => 'cv/prueba.pdf']);
+
+        // El reclutador duenio de la oferta puede descargar el CV
+        $this->actingAs($this->usuario('reclutador@techsolutions.test'))
+             ->get('/postulaciones/' . $postulacion->id_postulacion . '/cv')
+             ->assertOk()
+             ->assertDownload();
+
+        // Un reclutador de otra empresa NO puede acceder (403)
+        $this->actingAs($this->usuario('reclutador@innovafinanzas.test'))
+             ->get('/postulaciones/' . $postulacion->id_postulacion . '/cv')
+             ->assertForbidden();
+    }
+
+    public function test_bitacora_muestra_grafico_comparativo_por_metodo()
+    {
+        IaInteraccion::create(['metodo' => 'palabras_clave', 'modelo' => 'linea-base', 'entrada' => 'a',
+            'score' => 10, 'tiempo_ms' => 1, 'estado' => 'ok', 'origen' => 'experimento']);
+        IaInteraccion::create(['metodo' => 'embeddings', 'modelo' => 'gemini-embedding-2', 'entrada' => 'b',
+            'score' => 70, 'tiempo_ms' => 500, 'estado' => 'ok', 'origen' => 'experimento']);
+        IaInteraccion::create(['metodo' => 'llm', 'modelo' => 'gemini-3.5-flash-lite', 'entrada' => 'c',
+            'score' => 30, 'tiempo_ms' => 5000, 'estado' => 'ok', 'origen' => 'experimento']);
+
+        $this->actingAs($this->usuario('admin@talentmatch.test'))
+             ->get('/bitacora-ia')
+             ->assertOk()
+             ->assertSee('Gráfico comparativo por método')
+             ->assertSee('Score promedio')
+             ->assertSee('Tiempo promedio (ms)')
+             ->assertSee('palabras_clave')
+             ->assertSee('embeddings')
+             ->assertSee('llm');
     }
 
     public function test_xss_se_escapa_en_las_vistas()
