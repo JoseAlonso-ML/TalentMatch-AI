@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.gitattributes
+vendor
+node_modules
+storage/app/private
+_ESTADO_OPENCODE.md
+.phpunit.result.cache
+*.log
+Dockerfile
+.dockerignore
