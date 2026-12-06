@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render (y la mayoria de PaaS) termina el TLS en un reverse proxy.
+        // Confiamos en las cabeceras X-Forwarded-* para que sesiones/CSRF usen HTTPS.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'rol' => \App\Http\Middleware\VerificarRol::class,
         ]);

@@ -1,5 +1,10 @@
 * text=auto eol=lf
 
+# Los scripts de contenedor DEBEN usar LF aunque se editen en Windows,
+# de lo contrario el shebang falla dentro de Linux (bad interpreter).
+*.sh text eol=lf
+docker-entrypoint.sh text eol=lf
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
