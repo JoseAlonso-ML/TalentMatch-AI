@@ -1,8 +1,13 @@
 > [!IMPORTANT]
-> **URL pública de producción (Render):** `PEGAR_AQUI_LA_URL_PUBLICA`
+> **URL pública de producción (Render):** https://talentmatch-ai-yutz.onrender.com
 >
-> Reemplaza el texto anterior por la URL HTTPS real cuando el despliegue esté activo.
-> El repositorio ya incluye `Dockerfile` y `docker-entrypoint.sh` listos para
+> Aplicación desplegada en **Docker** sobre **Render Free Tier** con base de datos
+> **MySQL en Aiven Cloud** (conexión con SSL). Al estar en el plan gratuito, el
+> contenedor se suspende tras un periodo de inactividad: la **primera carga puede
+> demorar ~50 segundos** mientras el contenedor se despierta (las cargas siguientes
+> son inmediatas).
+>
+> El repositorio incluye `Dockerfile` y `docker-entrypoint.sh` listos para
 > **Render + MySQL Cloud con SSL (Aiven / TiDB Cloud)**.
 
 # TalentMatch AI — Segundo avance (Semana 11)
