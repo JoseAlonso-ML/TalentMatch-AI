@@ -11,10 +11,10 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev \
         libonig-dev \
-        libcurl4-openssl-dev \
+        ca-certificates \
         unzip \
         git \
-    && docker-php-ext-install pdo_mysql mbstring zip curl openssl \
+    && docker-php-ext-install pdo_mysql mbstring zip \
     && a2enmod rewrite \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
